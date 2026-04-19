@@ -1,0 +1,17 @@
+load("@rules_python//python:py_binary.bzl", "py_binary")
+
+exports_files(["requirements.txt"])
+
+py_binary(
+    name = "rebind_bin",
+    srcs = ["main.py"],
+    main = "main.py",
+    deps = [
+        "//rebind:rebind_lib",
+    ],
+)
+
+alias(
+    name = "rebind",
+    actual = ":rebind_bin",
+)

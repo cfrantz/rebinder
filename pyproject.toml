@@ -1,0 +1,16 @@
+[project]
+name = "rebind"
+version = "0.1.0"
+description = "A customizable C/C++ language binding generator."
+dependencies = [
+    "libclang",
+    "PyYAML",
+    "json5",
+]
+
+[project.scripts]
+rebind = "main:main"
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"

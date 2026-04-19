@@ -1,0 +1,18 @@
+load("@rules_python//python:py_library.bzl", "py_library")
+load("@rules_python//python:py_binary.bzl", "py_binary")
+
+package(default_visibility = ["//visibility:public"])
+
+py_library(
+    name = "rebind_lib",
+    srcs = [
+        "__init__.py",
+        "config.py",
+        "ir.py",
+    ],
+    deps = [
+        "@pip//libclang",
+        "@pip//pyyaml",
+        "@pip//json5",
+    ],
+)
