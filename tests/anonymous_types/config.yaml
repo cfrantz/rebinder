@@ -1,0 +1,8 @@
+structs:
+  rules:
+    - name: "Container"
+      action: "allow"
+unions:
+  rules:
+    - name: "Container_1_inner"
+      action: "allow"

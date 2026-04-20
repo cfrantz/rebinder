@@ -1,0 +1,11 @@
+load("@rules_python//python:py_library.bzl", "py_library")
+
+package(default_visibility = ["//visibility:public"])
+
+py_library(
+    name = "rebind_test_base",
+    srcs = ["rebind_test_base.py"],
+    deps = [
+        "//rebind:rebind_lib",
+    ],
+)

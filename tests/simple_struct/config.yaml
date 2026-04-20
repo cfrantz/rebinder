@@ -1,0 +1,4 @@
+structs:
+  rules:
+    - name: "Point"
+      action: "allow"

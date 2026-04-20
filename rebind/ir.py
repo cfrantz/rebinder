@@ -1,4 +1,4 @@
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, asdict
 from typing import List, Dict, Optional, Any
 
 @dataclass
@@ -73,3 +73,6 @@ class IRDatabase:
     enums: Dict[str, Enum] = field(default_factory=dict)
     constants: Dict[str, Constant] = field(default_factory=dict)
     typedefs: Dict[str, Typedef] = field(default_factory=dict)
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)

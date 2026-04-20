@@ -1,24 +1,38 @@
 import sys
+import argparse
+import json5
 from rebind.config import Config
+from rebind.parser import Parser
 
 def main():
-    print("Welcome to rebind!")
-    if len(sys.argv) > 1:
-        config_path = sys.argv[1]
-        try:
-            if config_path.endswith(".yaml") or config_path.endswith(".yml"):
-                config = Config.from_yaml(config_path)
-            elif config_path.endswith(".json5"):
-                config = Config.from_json5(config_path)
-            else:
-                print(f"Unsupported config format: {config_path}")
-                sys.exit(1)
-            print(f"Loaded config from {config_path}")
-        except Exception as e:
-            print(f"Error loading config: {e}")
+    parser = argparse.ArgumentParser(description="rebind: C/C++ language binding generator")
+    parser.add_argument("--config", "-c", required=True, help="Path to the configuration file (YAML or JSON5)")
+    parser.add_argument("--dump-ir", action="store_true", help="Dump the parsed IR to stdout as JSON5")
+    parser.add_argument("headers", nargs="+", help="C/C++ header files to parse")
+    parser.add_argument("--cflags", nargs="*", default=[], help="Compilation flags for libclang")
+
+    args = parser.parse_args()
+
+    try:
+        if args.config.endswith(".yaml") or args.config.endswith(".yml"):
+            config = Config.from_yaml(args.config)
+        elif args.config.endswith(".json5"):
+            config = Config.from_json5(args.config)
+        else:
+            print(f"Unsupported config format: {args.config}")
             sys.exit(1)
-    else:
-        print("Usage: rebind <config_file>")
+            
+        rebind_parser = Parser(config)
+        rebind_parser.parse(args.headers, args.cflags)
+        
+        if args.dump_ir:
+            print(json5.dumps(rebind_parser.db.to_dict(), indent=2))
+            
+    except Exception as e:
+        print(f"Error: {e}")
+        import traceback
+        traceback.print_exc()
+        sys.exit(1)
 
 if __name__ == "__main__":
     main()
