@@ -85,10 +85,22 @@ Rules are evaluated in order. The first matching rule wins. If no rule matches, 
 
 - `name`: Anchored regex matching the symbol name.
 - `action`: `allow` or `deny` (default: `allow`).
-- `rename`: Regex substitution pattern for renaming.
+- `rename`: Regex substitution pattern for renaming. Supports naming style prefixes:
+    - `PascalCase:pattern` (alias `StudlyCaps:`)
+    - `camelCase:pattern`
+    - `snake_case:pattern`
+    - `SNAKE_CASE:pattern`
 - `type_override`: Force a specific type mapping for this item.
 
-## Examples
+### Naming Style Transformations
+
+You can force a specific naming style by prefixing the `rename` value with the style name followed by a colon. The tool will first perform the regex substitution and then transform the result into the requested style.
+
+```yaml
+global_rules:
+  - name: "HAL_(.*)_Init"
+    rename: "PascalCase:\\1_controller" # HAL_usb_Init -> UsbController
+```
 
 Check the `examples/` directory for full-stack demonstrations:
 - `examples/libc_math`: A subset of the standard math library with a functional Rust demo.

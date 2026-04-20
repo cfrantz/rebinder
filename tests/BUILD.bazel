@@ -11,6 +11,14 @@ py_test(
     ],
 )
 
+py_test(
+    name = "mapper_naming_test",
+    srcs = ["mapper_naming_test.py"],
+    deps = [
+        "//rebind:rebind_lib",
+    ],
+)
+
 py_library(
     name = "rebind_test_base",
     srcs = ["rebind_test_base.py"],

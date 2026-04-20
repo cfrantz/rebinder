@@ -18,14 +18,14 @@ class Mapper:
                 for rule in cat_rules.rules:
                     if re.fullmatch(rule.name, raw_name):
                         if rule.rename:
-                            return re.sub(rule.name, rule.rename, raw_name)
+                            return self._apply_rename(rule.name, rule.rename, raw_name)
                         break # Found a match, but no rename specified
 
         # 2. Check global rules
         for rule in self.config.global_rules:
             if re.fullmatch(rule.name, raw_name):
                 if rule.rename:
-                    return re.sub(rule.name, rule.rename, raw_name)
+                    return self._apply_rename(rule.name, rule.rename, raw_name)
                 break
 
         # 3. Default: return raw name (with potential namespace cleanups)
@@ -40,7 +40,7 @@ class Mapper:
                     for member_rule in rule.member_rules:
                         if re.fullmatch(member_rule.name, member_name):
                             if member_rule.rename:
-                                return re.sub(member_rule.name, member_rule.rename, member_name)
+                                return self._apply_rename(member_rule.name, member_rule.rename, member_name)
                             break
                     break
         
@@ -48,10 +48,53 @@ class Mapper:
         for rule in self.config.global_rules:
             if re.fullmatch(rule.name, member_name):
                 if rule.rename:
-                    return re.sub(rule.name, rule.rename, member_name)
+                    return self._apply_rename(rule.name, rule.rename, member_name)
                 break
 
         return member_name
+
+    def _apply_rename(self, pattern: str, rename_spec: str, raw_name: str) -> str:
+        """Applies a renaming specification, potentially including naming style prefixes."""
+        # Supported styles: PascalCase, camelCase, snake_case, SNAKE_CASE, StudlyCaps
+        styles = ("PascalCase", "camelCase", "snake_case", "SNAKE_CASE", "StudlyCaps")
+        style_regex = f"^({'|'.join(styles)}):(.*)$"
+        
+        style_match = re.match(style_regex, rename_spec)
+        if style_match:
+            style = style_match.group(1)
+            substitution = style_match.group(2)
+            # 1. Perform regex substitution
+            name = re.sub(pattern, substitution, raw_name)
+            # 2. Apply naming style transformation
+            return self._transform_naming_style(name, style)
+        else:
+            return re.sub(pattern, rename_spec, raw_name)
+
+    def _transform_naming_style(self, name: str, style: str) -> str:
+        """Transforms a string into the requested naming style."""
+        words = self._split_words(name)
+        if not words:
+            return ""
+
+        if style == "snake_case":
+            return "_".join(w.lower() for w in words)
+        elif style == "SNAKE_CASE":
+            return "_".join(w.upper() for w in words)
+        elif style in ("PascalCase", "StudlyCaps"):
+            return "".join(w.capitalize() for w in words)
+        elif style == "camelCase":
+            return words[0].lower() + "".join(w.capitalize() for w in words[1:])
+        return name
+
+    def _split_words(self, name: str) -> List[str]:
+        """Splits a string into words based on common C/C++ and CamelCase conventions."""
+        # Replace non-alphanumeric with spaces
+        name = re.sub(r'[^a-zA-Z0-9]', ' ', name)
+        # Insert spaces between lowercase and uppercase
+        name = re.sub(r'([a-z0-9])([A-Z])', r'\1 \2', name)
+        # Insert spaces before capital letters that are part of a word starting with capitals (e.g., UARTInit)
+        name = re.sub(r'([A-Z]+)([A-Z][a-z])', r'\1 \2', name)
+        return name.split()
 
     def map_type(self, raw_type: Type, parent_name: Optional[str] = None, member_name: Optional[str] = None, category: Optional[str] = None) -> str:
         """Recursively maps a C type to a target language type string."""
