@@ -1,0 +1,5 @@
+structs:
+  rules:
+    - "Padded"
+    - "Aligned"
+    - "Bitfields"

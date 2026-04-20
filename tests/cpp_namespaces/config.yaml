@@ -1,0 +1,6 @@
+structs:
+  rules:
+    - "outer::MyStruct"
+functions:
+  rules:
+    - "outer::inner::nested_func"

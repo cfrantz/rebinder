@@ -1,0 +1,61 @@
+{
+  functions: {
+    "outer::inner::nested_func": {
+      name: "outer::inner::nested_func",
+      return_type: {
+        name: "void",
+        is_const: false,
+        is_volatile: false,
+        is_pointer: false,
+        is_reference: false,
+        array_size: null,
+        inner_type: null,
+        arguments: null,
+      },
+      arguments: [
+        {
+          name: "s",
+          type: {
+            name: "outer::MyStruct",
+            is_const: false,
+            is_volatile: false,
+            is_pointer: false,
+            is_reference: false,
+            array_size: null,
+            inner_type: null,
+            arguments: null,
+          },
+          bit_width: null,
+        },
+      ],
+      calling_convention: "cdecl",
+    },
+  },
+  structs: {
+    "outer::MyStruct": {
+      name: "outer::MyStruct",
+      members: [
+        {
+          name: "val",
+          type: {
+            name: "int",
+            is_const: false,
+            is_volatile: false,
+            is_pointer: false,
+            is_reference: false,
+            array_size: null,
+            inner_type: null,
+            arguments: null,
+          },
+          bit_width: null,
+        },
+      ],
+      is_union: false,
+      size_bytes: 4,
+      alignment: 4,
+    },
+  },
+  enums: {},
+  constants: {},
+  typedefs: {},
+}

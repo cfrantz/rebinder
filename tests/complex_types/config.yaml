@@ -1,0 +1,7 @@
+functions:
+  rules:
+    - "complex_ptr"
+    - "array_of_ptrs"
+    - "pointer_to_array"
+    - "void_ptr"
+    - "volatile_ptr"

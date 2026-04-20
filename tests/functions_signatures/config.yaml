@@ -1,0 +1,6 @@
+functions:
+  rules:
+    - "simple_add"
+    - "get_ptr"
+    - "process_data"
+    - "complex_math"

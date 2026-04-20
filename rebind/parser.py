@@ -222,6 +222,10 @@ class Parser:
             base_name = self.loc_to_name[loc]
         else:
             base_name = self._get_fq_name(decl) or decl.spelling or clang_type.spelling
+            
+        # Clean up qualifiers from base_name since we track them via flags
+        # (Clang spelling often includes 'const' or 'volatile' for primitive types)
+        base_name = base_name.replace("const ", "").replace(" volatile", "").replace("volatile ", "").strip()
         
         # Handle pointers, arrays, const, volatile
         res = Type(
