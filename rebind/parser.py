@@ -15,6 +15,11 @@ class Parser:
         self.loc_to_name: Dict[str, str] = {} # Mapping for anonymous types based on location
         self.constants_to_eval: List[tuple[str, clang.cindex.Cursor]] = []
         
+        # Dependency resolution state
+        self.all_definitions: Dict[str, clang.cindex.Cursor] = {}
+        self.referenced_types: Set[str] = set()
+        self.resolved_types: Set[str] = set()
+        
         # Find and set libclang path if not already set
         if not clang.cindex.Config.library_path:
             potential_paths = ["/usr/lib", "/usr/lib/llvm-18/lib", "/usr/lib/llvm-14/lib", "/usr/local/lib"]
@@ -39,15 +44,21 @@ class Parser:
     def _traverse(self, cursor: clang.cindex.Cursor):
         """Walks the AST and extracts relevant items."""
         for child in cursor.get_children():
+            # Fully qualified name (for C++ support)
+            fq_name = self._get_fq_name(child)
+
+            # Index all definitions for dependency resolution
+            if child.is_definition() and fq_name:
+                self.all_definitions[fq_name] = child
+            elif child.kind == clang.cindex.CursorKind.TYPEDEF_DECL and fq_name:
+                self.all_definitions[fq_name] = child
+
             # Filter by location (only parse the input headers, not system headers, unless viral)
             if not child.location.file or not child.location.file.name:
                 continue
 
             kind = child.kind
             
-            # Fully qualified name (for C++ support)
-            fq_name = self._get_fq_name(child)
-
             if kind == clang.cindex.CursorKind.FUNCTION_DECL:
                 if fq_name: self._handle_function(child, fq_name)
             elif kind in (clang.cindex.CursorKind.STRUCT_DECL, clang.cindex.CursorKind.UNION_DECL):
@@ -168,8 +179,8 @@ class Parser:
             alignment=cursor.type.get_align()
         )
 
-    def _handle_enum(self, cursor: clang.cindex.Cursor, fq_name: str):
-        if not self._is_allowed("enums", fq_name):
+    def _handle_enum(self, cursor: clang.cindex.Cursor, fq_name: str, force_allow: bool = False):
+        if not force_allow and not self._is_allowed("enums", fq_name):
             return
             
         if not cursor.is_definition():
@@ -189,8 +200,8 @@ class Parser:
             members=members
         )
 
-    def _handle_typedef(self, cursor: clang.cindex.Cursor, fq_name: str):
-        if not self._is_allowed("typedefs", fq_name):
+    def _handle_typedef(self, cursor: clang.cindex.Cursor, fq_name: str, force_allow: bool = False):
+        if not force_allow and not self._is_allowed("typedefs", fq_name):
             return
             
         self.db.typedefs[fq_name] = Typedef(
@@ -368,6 +379,30 @@ class Parser:
         else:
             base_name = self._get_fq_name(decl) or decl.spelling or clang_type.spelling
             
+        # Record this type as referenced for dependency resolution
+        if base_name and not clang_type.kind in (
+            clang.cindex.TypeKind.VOID,
+            clang.cindex.TypeKind.BOOL,
+            clang.cindex.TypeKind.CHAR_U,
+            clang.cindex.TypeKind.UCHAR,
+            clang.cindex.TypeKind.CHAR_S,
+            clang.cindex.TypeKind.SCHAR,
+            clang.cindex.TypeKind.SHORT,
+            clang.cindex.TypeKind.USHORT,
+            clang.cindex.TypeKind.INT,
+            clang.cindex.TypeKind.UINT,
+            clang.cindex.TypeKind.LONG,
+            clang.cindex.TypeKind.ULONG,
+            clang.cindex.TypeKind.LONGLONG,
+            clang.cindex.TypeKind.ULONGLONG,
+            clang.cindex.TypeKind.FLOAT,
+            clang.cindex.TypeKind.DOUBLE,
+            clang.cindex.TypeKind.LONGDOUBLE,
+        ):
+            # Check if it's in the typemap before marking it for viral inclusion
+            if not self.config.typemap or not base_name in self.config.typemap:
+                self.referenced_types.add(base_name)
+
         # Clean up qualifiers from base_name since we track them via flags
         # (Clang spelling often includes 'const' or 'volatile' for primitive types)
         base_name = base_name.replace("const ", "").replace(" volatile", "").replace("volatile ", "").strip()
@@ -390,5 +425,22 @@ class Parser:
 
     def _resolve_dependencies(self):
         """Walks the included items and pulls in any required types."""
-        # TODO: Implement viral dependency inclusion logic
-        pass
+        while True:
+            # Types we have referenced but not yet put in the DB
+            to_resolve = self.referenced_types - self.resolved_types
+            if not to_resolve:
+                break
+                
+            new_resolved = set()
+            for name in to_resolve:
+                if name in self.all_definitions:
+                    cursor = self.all_definitions[name]
+                    if cursor.kind in (clang.cindex.CursorKind.STRUCT_DECL, clang.cindex.CursorKind.UNION_DECL):
+                        self._handle_struct(cursor, name, force_allow=True)
+                    elif cursor.kind == clang.cindex.CursorKind.ENUM_DECL:
+                        self._handle_enum(cursor, name, force_allow=True)
+                    elif cursor.kind == clang.cindex.CursorKind.TYPEDEF_DECL:
+                        self._handle_typedef(cursor, name, force_allow=True)
+                new_resolved.add(name)
+            
+            self.resolved_types.update(new_resolved)

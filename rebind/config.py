@@ -61,15 +61,22 @@ class Config:
 
     @classmethod
     def _from_dict(cls, data: dict) -> 'Config':
+        from dataclasses import is_dataclass
+
         # Simple recursive dict-to-dataclass conversion
         def _convert(cls_type, d):
-            # Support string shorthand for Rule objects
-            if cls_type is Rule and isinstance(d, str):
+            # Handle ForwardRef for Rule (common in recursive dataclasses)
+            actual_cls = cls_type
+            if isinstance(cls_type, str) or "ForwardRef" in str(cls_type):
+                actual_cls = Rule
+
+            if actual_cls is Rule and isinstance(d, str):
                 return Rule(name=d)
                 
             if not isinstance(d, dict):
                 return d
-            fields = {f.name: f.type for f in cls_type.__dataclass_fields__.values()}
+            
+            fields = {f.name: f.type for f in actual_cls.__dataclass_fields__.values()}
             kwargs = {}
             for k, v in d.items():
                 if k in fields:
@@ -88,7 +95,6 @@ class Config:
                         kwargs[k] = _convert(field_type, v)
                     else:
                         kwargs[k] = v
-            return cls_type(**kwargs)
+            return actual_cls(**kwargs)
 
-        from dataclasses import is_dataclass
         return _convert(cls, data)

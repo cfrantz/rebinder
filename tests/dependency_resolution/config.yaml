@@ -1,0 +1,7 @@
+functions:
+  rules:
+    - name: "top_level_function"
+      action: allow
+    - name: "use_my_int"
+      action: allow
+# No explicit rules for structs or typedefs. They should be virally included.
