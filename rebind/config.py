@@ -8,6 +8,7 @@ class RustRuleConfig:
     """Rust-specific overrides for a rule."""
     derives: Optional[List[str]] = None
     is_open: Optional[bool] = None # For enums
+    custom_impls: List[str] = field(default_factory=list)
 
 @dataclass
 class Rule:

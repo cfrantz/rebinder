@@ -1,0 +1,70 @@
+{
+  functions: {},
+  structs: {
+    Point: {
+      name: "Point",
+      members: [
+        {
+          name: "x",
+          type: {
+            name: "int",
+            is_const: false,
+            is_volatile: false,
+            is_pointer: false,
+            is_reference: false,
+            array_size: null,
+            inner_type: null,
+            arguments: null,
+          },
+          bit_width: null,
+        },
+        {
+          name: "y",
+          type: {
+            name: "int",
+            is_const: false,
+            is_volatile: false,
+            is_pointer: false,
+            is_reference: false,
+            array_size: null,
+            inner_type: null,
+            arguments: null,
+          },
+          bit_width: null,
+        },
+      ],
+      is_union: false,
+      size_bytes: 8,
+      alignment: 4,
+    },
+  },
+  enums: {
+    OtCryptoStatus: {
+      name: "OtCryptoStatus",
+      underlying_type: {
+        name: "unsigned int",
+        is_const: false,
+        is_volatile: false,
+        is_pointer: false,
+        is_reference: false,
+        array_size: null,
+        inner_type: null,
+        arguments: null,
+      },
+      members: [
+        {
+          name: "kOtCryptoStatusSuccess",
+          value: 0,
+          preferred_base: null,
+        },
+        {
+          name: "kOtCryptoStatusError",
+          value: 1,
+          preferred_base: null,
+        },
+      ],
+    },
+  },
+  constants: {},
+  typedefs: {},
+}

@@ -1,6 +1,7 @@
 from .base import Generator
 from ..ir import Function, Struct, Enum, Constant, Typedef, Type
-from typing import List, Optional
+from ..config import Rule
+from typing import List, Optional, Any
 
 class RustGenerator(Generator):
     """Generator for Rust bindings."""
@@ -67,7 +68,26 @@ class RustGenerator(Generator):
                     m_name = self.mapper.map_member_name(item.name, member.name, "enums")
                     m_val = self._format_int(member.value, member.preferred_base)
                     self.emit(f"pub const {m_name}: Self = Self({m_val});")
+        
+        self._emit_custom_impls(rule, item.name, mapped_name)
         self.emit()
+
+    def _emit_custom_impls(self, rule: Optional[Rule], raw_name: str, mapped_name: str):
+        """Emits custom implementation blocks with placeholder support."""
+        if not rule or not rule.rust.custom_impls:
+            return
+            
+        from ..ir import Any # In case we need it, but base.py already has it
+        placeholders = {
+            "item_name": raw_name,
+            "item_mapped_name": mapped_name,
+        }
+        
+        for impl in rule.rust.custom_impls:
+            resolved = impl.format(**placeholders)
+            # Support multi-line impls by splitting and emitting
+            for line in resolved.splitlines():
+                self.emit(line)
 
     def _format_int(self, value: int, base: Optional[int]) -> str:
         """Formats an integer according to the preferred base."""
@@ -101,6 +121,8 @@ class RustGenerator(Generator):
                 if member.bit_width is not None:
                     self.emit(f"// Bit-field: {m_name} : {member.bit_width}")
                 self.emit(f"pub {m_name}: {m_type},")
+        
+        self._emit_custom_impls(rule, item.name, mapped_name)
         self.emit()
 
     def handle_function(self, item: Function):

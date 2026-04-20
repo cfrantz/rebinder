@@ -48,19 +48,30 @@ class Mapper:
         return raw_name.replace("::", "_")
 
     def map_member_name(self, parent_name: str, member_name: str, category: str) -> str:
-        """Applies member-level renaming rules."""
+        """Applies member-level renaming rules with placeholder support."""
+        parent_mapped_name = self.map_name(parent_name, category)
+        
+        placeholders = {
+            "parent_name": parent_name,
+            "parent_mapped_name": parent_mapped_name,
+        }
+
         cat_rules = getattr(self.config, category, None)
         if cat_rules:
             for rule in cat_rules.rules:
                 if re.fullmatch(rule.name, parent_name):
                     for member_rule in rule.member_rules:
-                        if re.fullmatch(member_rule.name, member_name):
+                        # Resolve placeholders in the pattern
+                        pattern = member_rule.name.format(**placeholders)
+                        if re.fullmatch(pattern, member_name):
                             if member_rule.rename:
-                                return self._apply_rename(member_rule.name, member_rule.rename, member_name)
+                                # Resolve placeholders in the rename spec
+                                rename_spec = member_rule.rename.format(**placeholders)
+                                return self._apply_rename(pattern, rename_spec, member_name)
                             break
                     break
         
-        # Fall back to global renaming rules if no member-level rule matched
+        # Fall back to global renaming rules
         for rule in self.config.global_rules:
             if re.fullmatch(rule.name, member_name):
                 if rule.rename:

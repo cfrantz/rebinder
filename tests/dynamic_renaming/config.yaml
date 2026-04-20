@@ -1,0 +1,23 @@
+lang: rust
+enums:
+  rules:
+    - name: "OtCrypto(.*)"
+      rename: "Crypto\\1"
+      member_rules:
+        - name: "k{parent_name}(.*)"
+          rename: "\\1"
+      rust:
+        is_open: true
+        custom_impls:
+          - "impl TryFrom<u32> for {item_mapped_name} {{"
+          - "    type Error = ();"
+          - "    fn try_from(v: u32) -> Result<Self, Self::Error> {{ Ok(Self(v)) }}"
+          - "}}"
+structs:
+  rules:
+    - name: "Point"
+      rust:
+        custom_impls:
+          - "impl {item_mapped_name} {{"
+          - "    pub fn new(x: i32, y: i32) -> Self {{ Self {{ x, y }} }}"
+          - "}}"
