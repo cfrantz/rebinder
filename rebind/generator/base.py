@@ -10,7 +10,7 @@ class Generator:
     def __init__(self, db: IRDatabase, config: Config, mapper: Optional[Mapper] = None):
         self.db = db
         self.config = config
-        self.mapper = mapper or Mapper(config)
+        self.mapper = mapper or Mapper(config, db)
         self.output = []
         self.indent_level = 0
         self.seen_items: Set[str] = set()

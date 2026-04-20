@@ -18,6 +18,7 @@ class Rule:
     rename: Optional[str] = None
     type_override: Optional[str] = None
     preferred_base: Optional[int] = None # 10, 16, 8, etc.
+    unroll_typedefs: Optional[bool] = None # Follow typedefs to underlying type
     
     # Language-specific overrides
     rust: RustRuleConfig = field(default_factory=RustRuleConfig)
@@ -44,6 +45,7 @@ class Config:
     # Global settings
     lang: Optional[str] = None
     typemap: Dict[str, str] = field(default_factory=dict)
+    unroll_typedefs: bool = False # Follow typedefs globally
     
     # Global transformation rules (applied if no specific item rule matches)
     global_rules: List[Rule] = field(default_factory=list)

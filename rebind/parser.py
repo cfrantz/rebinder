@@ -462,6 +462,7 @@ class Parser:
         # Clean up qualifiers from base_name since we track them via flags
         # (Clang spelling often includes 'const' or 'volatile' for primitive types)
         base_name = base_name.replace("const ", "").replace(" volatile", "").replace("volatile ", "").strip()
+        base_name = base_name.replace("struct ", "").replace("union ", "").strip()
         
         # Handle pointers, arrays, const, volatile
         res = Type(

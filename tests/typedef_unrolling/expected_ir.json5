@@ -1,0 +1,84 @@
+{
+  functions: {
+    process_state: {
+      name: "process_state",
+      return_type: {
+        name: "void",
+        is_const: false,
+        is_volatile: false,
+        is_pointer: false,
+        is_reference: false,
+        array_size: null,
+        inner_type: null,
+        arguments: null,
+      },
+      arguments: [
+        {
+          name: "s",
+          type: {
+            name: "state_t *",
+            is_const: false,
+            is_volatile: false,
+            is_pointer: true,
+            is_reference: false,
+            array_size: null,
+            inner_type: {
+              name: "state_t",
+              is_const: false,
+              is_volatile: false,
+              is_pointer: false,
+              is_reference: false,
+              array_size: null,
+              inner_type: null,
+              arguments: null,
+            },
+            arguments: null,
+          },
+          bit_width: null,
+        },
+      ],
+      calling_convention: "cdecl",
+    },
+  },
+  structs: {
+    internal_state: {
+      name: "internal_state",
+      members: [
+        {
+          name: "x",
+          type: {
+            name: "int",
+            is_const: false,
+            is_volatile: false,
+            is_pointer: false,
+            is_reference: false,
+            array_size: null,
+            inner_type: null,
+            arguments: null,
+          },
+          bit_width: null,
+        },
+      ],
+      is_union: false,
+      size_bytes: 4,
+      alignment: 4,
+    },
+  },
+  enums: {},
+  constants: {},
+  typedefs: {
+    state_t: {
+      name: "state_t",
+      underlying_type: {
+        name: "internal_state",
+        is_const: false,
+        is_volatile: false,
+        is_pointer: false,
+        is_reference: false,
+        array_size: null,
+        inner_type: null,
+        arguments: null,
+      },
+    },
+  },
+}

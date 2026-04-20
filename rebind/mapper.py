@@ -1,13 +1,14 @@
 import re
-from typing import Optional, List, Dict
+from typing import Optional, List, Dict, Any
 from .config import Config, Rule
 from .ir import Type, Argument, Function, Struct, Enum, Constant, Typedef
 
 class Mapper:
     """Handles late-binding transformation of raw C names and types into target language strings."""
 
-    def __init__(self, config: Config):
+    def __init__(self, config: Config, db: Optional[Any] = None):
         self.config = config
+        self.db = db
 
     def get_rule(self, raw_name: str, category: Optional[str] = None) -> Optional[Rule]:
         """Returns the first matching rule for a symbol name."""
@@ -126,34 +127,52 @@ class Mapper:
     def map_type(self, raw_type: Type, parent_name: Optional[str] = None, member_name: Optional[str] = None, category: Optional[str] = None) -> str:
         """Recursively maps a C type to a target language type string."""
         # 1. Check for member-level type overrides
+        rule = None
         if parent_name and member_name and category:
             cat_rules = getattr(self.config, category, None)
             if cat_rules:
-                for rule in cat_rules.rules:
-                    if re.fullmatch(rule.name, parent_name):
-                        for member_rule in rule.member_rules:
+                for r in cat_rules.rules:
+                    if re.fullmatch(r.name, parent_name):
+                        for member_rule in r.member_rules:
                             if re.fullmatch(member_rule.name, member_name):
                                 if member_rule.type_override:
                                     return member_rule.type_override
+                                rule = member_rule
                                 break
                         break
 
         # 2. Recursive decoration (pointer/array)
         if raw_type.is_pointer:
-            inner = self.map_type(raw_type.inner_type) if raw_type.inner_type else "void"
+            inner = self.map_type(raw_type.inner_type, parent_name, member_name, category) if raw_type.inner_type else "void"
             return f"*{'const ' if raw_type.is_const else ''}{inner}"
         elif raw_type.array_size is not None:
-            inner = self.map_type(raw_type.inner_type) if raw_type.inner_type else "void"
+            inner = self.map_type(raw_type.inner_type, parent_name, member_name, category) if raw_type.inner_type else "void"
             return f"[{inner}; {raw_type.array_size}]"
 
-        # 3. Base case: Check for item-level type overrides
+        # 3. Handle unroll_typedefs
+        unroll = self.config.unroll_typedefs
+        if rule and rule.unroll_typedefs is not None:
+            unroll = rule.unroll_typedefs
+            
+        if unroll and self.db and raw_type.name in self.db.typedefs:
+            underlying = self.db.typedefs[raw_type.name].underlying_type
+            return self.map_type(underlying, parent_name, member_name, category)
+
+        # 4. Base case: Check for item-level type overrides
         # This is for top-level typemapping (e.g. uint32_t -> u32)
         if raw_type.name in self.config.typemap:
             return self.config.typemap[raw_type.name]
 
-        # 4. Final attempt: Map name then check typemap again
-        base = self.map_name(raw_type.name)
-        if base in self.config.typemap:
-            return self.config.typemap[base]
+        # 5. Final attempt: Map name then check typemap again
+        # Try different categories for the name mapping
+        mapped_name = raw_type.name
+        for cat in ("structs", "unions", "enums", "typedefs", None):
+            m = self.map_name(raw_type.name, cat)
+            if m != raw_type.name:
+                mapped_name = m
+                break
+        
+        if mapped_name in self.config.typemap:
+            return self.config.typemap[mapped_name]
 
-        return base
+        return mapped_name.replace("::", "_")

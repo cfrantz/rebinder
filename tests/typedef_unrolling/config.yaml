@@ -1,0 +1,12 @@
+lang: rust
+unroll_typedefs: true
+typemap:
+  "int": "i32"
+structs:
+  rules:
+    - name: "internal_state"
+      rename: "State"
+functions:
+  rules:
+    - name: "process_state"
+      action: allow
