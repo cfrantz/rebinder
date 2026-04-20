@@ -1,0 +1,4 @@
+[submodule "examples/opentitan/earlgrey_1.0.0"]
+	path = examples/opentitan/earlgrey_1.0.0
+	url = https://github.com/lowRISC/opentitan/
+	branch = earlgrey_1.0.0
