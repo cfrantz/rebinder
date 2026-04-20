@@ -40,8 +40,14 @@ class RustGenerator(Generator):
 
     def handle_enum(self, item: Enum):
         mapped_name = self.mapper.map_name(item.name, "enums")
+        rule = self.mapper.get_rule(item.name, "enums")
+        
         # Determine if this should be an open enum
-        is_open = any(re_str for re_str in self.config.rust.open_enums if item.name == re_str or (hasattr(re_str, 'match') and re_str.match(item.name)))
+        is_open = False
+        if rule and rule.rust.is_open is not None:
+            is_open = rule.rust.is_open
+        else:
+            is_open = any(re_str for re_str in self.config.rust.open_enums if item.name == re_str or (hasattr(re_str, 'match') and re_str.match(item.name)))
         
         # Simple PascalCase for enum name if not already
         if not is_open:
@@ -75,8 +81,13 @@ class RustGenerator(Generator):
 
     def handle_struct(self, item: Struct):
         mapped_name = self.mapper.map_name(item.name, "structs" if not item.is_union else "unions")
+        rule = self.mapper.get_rule(item.name, "structs" if not item.is_union else "unions")
         
-        derives = ",".join(self.config.rust.default_derives)
+        derives_list = self.config.rust.default_derives
+        if rule and rule.rust.derives is not None:
+            derives_list = rule.rust.derives
+            
+        derives = ",".join(derives_list)
         if derives:
             self.emit(f"#[derive({derives})]")
         

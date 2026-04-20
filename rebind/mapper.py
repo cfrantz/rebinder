@@ -9,6 +9,22 @@ class Mapper:
     def __init__(self, config: Config):
         self.config = config
 
+    def get_rule(self, raw_name: str, category: Optional[str] = None) -> Optional[Rule]:
+        """Returns the first matching rule for a symbol name."""
+        if category:
+            cat_rules = getattr(self.config, category, None)
+            if cat_rules:
+                for rule in cat_rules.rules:
+                    if re.fullmatch(rule.name, raw_name):
+                        return rule
+        
+        # Fall back to global rules
+        for rule in self.config.global_rules:
+            if re.fullmatch(rule.name, raw_name):
+                return rule
+
+        return None
+
     def map_name(self, raw_name: str, category: Optional[str] = None) -> str:
         """Applies renaming rules to a raw symbol name."""
         # 1. Check category-specific rules

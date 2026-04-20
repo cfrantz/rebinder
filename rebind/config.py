@@ -4,6 +4,12 @@ import yaml
 import json5
 
 @dataclass
+class RustRuleConfig:
+    """Rust-specific overrides for a rule."""
+    derives: Optional[List[str]] = None
+    is_open: Optional[bool] = None # For enums
+
+@dataclass
 class Rule:
     """A single transformation and filtering rule."""
     name: str           # Anchored regex for the item or member name
@@ -11,6 +17,9 @@ class Rule:
     rename: Optional[str] = None
     type_override: Optional[str] = None
     preferred_base: Optional[int] = None # 10, 16, 8, etc.
+    
+    # Language-specific overrides
+    rust: RustRuleConfig = field(default_factory=RustRuleConfig)
     
     # For structs/functions, allow overriding members/arguments
     member_rules: List['Rule'] = field(default_factory=list)
