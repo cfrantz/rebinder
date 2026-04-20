@@ -62,8 +62,11 @@ class Config:
     @classmethod
     def _from_dict(cls, data: dict) -> 'Config':
         # Simple recursive dict-to-dataclass conversion
-        # (This can be more robust with libraries like dacite, but we'll start simple)
         def _convert(cls_type, d):
+            # Support string shorthand for Rule objects
+            if cls_type is Rule and isinstance(d, str):
+                return Rule(name=d)
+                
             if not isinstance(d, dict):
                 return d
             fields = {f.name: f.type for f in cls_type.__dataclass_fields__.values()}

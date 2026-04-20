@@ -1,6 +1,4 @@
 enums:
   rules:
-    - name: "Color"
-      action: "allow"
-    - name: "Status"
-      action: "allow"
+    - "Color"
+    - "Status"

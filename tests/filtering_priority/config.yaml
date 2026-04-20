@@ -2,9 +2,7 @@ functions:
   rules:
     - name: "api_stop"
       action: "deny"
-    - name: "api_.*"
-      action: "allow"
-    - name: "extra_helper"
-      action: "allow"
+    - name: "api_.*"  # Default allow for objects
+    - "extra_helper"  # String shorthand (default allow)
     - name: "internal_.*"
       action: "deny"
