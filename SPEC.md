@@ -25,7 +25,12 @@ The primary categories and the metadata they contain include:
     *   **Anonymous Types**: Nested anonymous structs or unions are automatically assigned stable, generated names (e.g., `Parent_Field_inner`).
 *   **Enums**: Indexed by enum name. Contains a mapping of enumerated member names to their integer values, as well as the underlying integer type.
 *   **Constants / Macros**: Indexed by constant name. Contains the evaluated value and inferred type.
-    *   **Macro Evaluation**: Macros are evaluated using the preprocessor. Any macro that cannot be evaluated to a final constant value is not supported and results in an error.
+    *   **Macro Evaluation**: Macros are evaluated using the preprocessor to resolve `#define` constants into final, typed values.
+        1.  **Filtering**: Only macros matching "allow" rules in the `constants` category are evaluated.
+        2.  **Preprocessor Expansion**: For each selected macro, the tool performs a full recursive expansion (e.g., `#define BAR (FOO + 1)`).
+        3.  **Token Analysis**: The expanded text is analyzed to determine its value (numeric, string, or constant expression).
+        4.  **Type Inference**: The correct C type is inferred based on the value and any literal suffixes (e.g., `ULL`, `f`).
+        5.  **Validation**: Macros that cannot be resolved to a final constant value (e.g., those expanding to function calls or code blocks) result in an error.
 *   **Typedefs**: Indexed by the alias name. Contains the underlying type it resolves to.
 
 ## 2. Configuration & Filtering

@@ -1,0 +1,6 @@
+constants:
+  rules:
+    - name: ".*_VAL"
+      action: allow
+    - name: "const_.*"
+      action: allow

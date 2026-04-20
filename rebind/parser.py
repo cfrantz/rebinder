@@ -13,6 +13,7 @@ class Parser:
         self.db = IRDatabase()
         self.seen_types: Set[str] = set()
         self.loc_to_name: Dict[str, str] = {} # Mapping for anonymous types based on location
+        self.constants_to_eval: List[tuple[str, clang.cindex.Cursor]] = []
         
         # Find and set libclang path if not already set
         if not clang.cindex.Config.library_path:
@@ -29,6 +30,9 @@ class Parser:
             tu = self.index.parse(header, args=cflags, options=clang.cindex.TranslationUnit.PARSE_DETAILED_PROCESSING_RECORD)
             self._traverse(tu.cursor)
             
+        # After initial traversal, evaluate collected macros and constants
+        self._evaluate_constants(headers, cflags)
+
         # After initial traversal, perform dependency analysis for included items
         self._resolve_dependencies()
 
@@ -198,19 +202,160 @@ class Parser:
         if not self._is_allowed("constants", fq_name):
             return
             
-        # For VAR_DECL, we check for 'const' and evaluate the initializer if possible
-        self.db.constants[fq_name] = Constant(
-            name=fq_name,
-            value=None, # Evaluation logic needed
-            type=self._convert_type(cursor.type)
-        )
+        # Collect for later evaluation
+        self.constants_to_eval.append((fq_name, cursor))
 
     def _handle_macro(self, cursor: clang.cindex.Cursor, fq_name: str):
         if not self._is_allowed("constants", fq_name):
             return
             
-        # Macro evaluation logic needed as per SPEC
-        pass
+        # Collect for later evaluation
+        self.constants_to_eval.append((fq_name, cursor))
+
+    def _evaluate_constants(self, headers: List[str], cflags: List[str]):
+        """Evaluates collected macros and constants using the preprocessor."""
+        if not self.constants_to_eval:
+            return
+
+        import subprocess
+        import tempfile
+
+        # 1. Create a temporary C file to expand macros and get types
+        with tempfile.NamedTemporaryFile(suffix=".c", mode="w", delete=False) as f:
+            temp_c = f.name
+            for h in headers:
+                f.write(f'#include "{os.path.abspath(h)}"\n')
+            
+            f.write("\n// Integer evaluation via individual enums\n")
+            for name, cursor in self.constants_to_eval:
+                f.write(f"enum _rebind_eval_enum_{name} {{ _REBIND_INT_{name} = ({name}) }};\n")
+
+            f.write("// Type and Value evaluation via __auto_type and marker lines\n")
+            for name, cursor in self.constants_to_eval:
+                f.write(f"__auto_type _REBIND_VAL_{name} = ({name});\n")
+            
+            f.write("\n__REBIND_EVAL_START\n")
+            for name, cursor in self.constants_to_eval:
+                f.write(f"__REBIND_MARKER_{name}: ({name})\n")
+            f.write("__REBIND_EVAL_END\n")
+
+        try:
+            # 2. Parse the temp file with libclang to get types and integer values
+            tu = self.index.parse(temp_c, args=cflags)
+            int_vals = {}
+            types = {}
+            for child in tu.cursor.get_children():
+                if child.kind == clang.cindex.CursorKind.ENUM_DECL:
+                    for member in child.get_children():
+                        if member.spelling.startswith("_REBIND_INT_"):
+                            name = member.spelling[len("_REBIND_INT_"):]
+                            try:
+                                # We'll trust this only if it matches an integer type later
+                                int_vals[name] = member.enum_value
+                            except:
+                                pass
+                elif child.kind == clang.cindex.CursorKind.VAR_DECL:
+                    if child.spelling.startswith("_REBIND_VAL_"):
+                        name = child.spelling[len("_REBIND_VAL_"):]
+                        # Resolve __auto_type to its canonical type
+                        ctype = child.type.get_canonical()
+                        types[name] = (self._convert_type(ctype), ctype.kind)
+
+            # 3. Use clang -E to get expanded strings for non-integers
+            cmd = ["clang", "-E"] + cflags + [temp_c]
+            proc = subprocess.run(cmd, capture_output=True, text=True, check=True)
+            expanded = proc.stdout
+            
+            # Extract values between START and END
+            marker_pattern = re.compile(r"__REBIND_MARKER_(.*?):\s*(.*)")
+            capture = False
+            expanded_vals = {}
+            for line in expanded.splitlines():
+                if "__REBIND_EVAL_START" in line:
+                    capture = True
+                    continue
+                if "__REBIND_EVAL_END" in line:
+                    capture = False
+                    continue
+                if capture:
+                    match = marker_pattern.search(line)
+                    if match:
+                        name = match.group(1)
+                        val_str = match.group(2).strip()
+                        # If it's wrapped in extra parens from our temp file, unwrap them
+                        if val_str.startswith("(") and val_str.endswith(")"):
+                            val_str = val_str[1:-1].strip()
+                        expanded_vals[name] = val_str
+
+            # 4. Consolidate results into the database
+            for name, cursor in self.constants_to_eval:
+                val = None
+                ir_type, kind = types.get(name, (self._convert_type(cursor.type) if cursor.kind == clang.cindex.CursorKind.VAR_DECL else Type(name="int"), None))
+                
+                # If it's an integer type, trust the enum value
+                is_integer = False
+                if kind is not None:
+                    is_integer = kind in (
+                        clang.cindex.TypeKind.BOOL,
+                        clang.cindex.TypeKind.CHAR_U,
+                        clang.cindex.TypeKind.UCHAR,
+                        clang.cindex.TypeKind.CHAR_S,
+                        clang.cindex.TypeKind.SCHAR,
+                        clang.cindex.TypeKind.SHORT,
+                        clang.cindex.TypeKind.USHORT,
+                        clang.cindex.TypeKind.INT,
+                        clang.cindex.TypeKind.UINT,
+                        clang.cindex.TypeKind.LONG,
+                        clang.cindex.TypeKind.ULONG,
+                        clang.cindex.TypeKind.LONGLONG,
+                        clang.cindex.TypeKind.ULONGLONG,
+                        clang.cindex.TypeKind.ENUM,
+                    )
+
+                if is_integer and name in int_vals:
+                    val = int_vals[name]
+                elif name in expanded_vals:
+                    val_str = expanded_vals[name]
+                    # Try to parse as string literal
+                    if val_str.startswith('"') and val_str.endswith('"'):
+                        try:
+                            val = bytes(val_str[1:-1], "utf-8").decode("unicode_escape")
+                        except:
+                            val = val_str[1:-1]
+                    # Try to parse as float or expression
+                    else:
+                        try:
+                            # Strip common C numeric suffixes, but only if they are not hex digits.
+                            s = val_str
+                            if not s.startswith("0x") and not s.startswith("0X"):
+                                s = re.sub(r'[fFlLuU]+$', '', s)
+                            else:
+                                s = re.sub(r'[uUlL]+$', '', s)
+                                
+                            # Handle simple arithmetic if possible, but safely
+                            if re.fullmatch(r"[0-9.eE+\-*/%() \txXA-Fa-f<>|&^~]+", s):
+                                # If it looks like an integer (no . or e), use int() to preserve precision
+                                if "." not in s and "e" not in s.lower() and "0x" in s.lower():
+                                    val = int(s, 16)
+                                elif "." not in s and "e" not in s.lower():
+                                    try:
+                                        val = int(eval(s, {"__builtins__": None}, {}))
+                                    except:
+                                        val = float(eval(s, {"__builtins__": None}, {}))
+                                else:
+                                    val = float(eval(s, {"__builtins__": None}, {}))
+                        except:
+                            val = val_str # Fallback to raw string if evaluation fails
+                
+                self.db.constants[name] = Constant(
+                    name=name,
+                    value=val,
+                    type=ir_type
+                )
+
+        finally:
+            if os.path.exists(temp_c):
+                os.remove(temp_c)
 
     def _convert_type(self, clang_type: clang.cindex.Type) -> Type:
         """Converts a Clang Type to our IR Type."""
