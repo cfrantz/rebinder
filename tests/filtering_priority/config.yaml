@@ -1,0 +1,10 @@
+functions:
+  rules:
+    - name: "api_stop"
+      action: "deny"
+    - name: "api_.*"
+      action: "allow"
+    - name: "extra_helper"
+      action: "allow"
+    - name: "internal_.*"
+      action: "deny"

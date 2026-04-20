@@ -1,0 +1,83 @@
+{
+  functions: {},
+  structs: {
+    Base: {
+      name: "Base",
+      members: [
+        {
+          name: "value",
+          type: {
+            name: "my_int",
+            is_const: false,
+            is_volatile: false,
+            is_pointer: false,
+            is_reference: false,
+            array_size: null,
+            inner_type: null,
+            arguments: null,
+          },
+          bit_width: null,
+        },
+      ],
+      is_union: false,
+      size_bytes: 4,
+      alignment: 4,
+    },
+  },
+  enums: {},
+  constants: {},
+  typedefs: {
+    my_int: {
+      name: "my_int",
+      underlying_type: {
+        name: "int",
+        is_const: false,
+        is_volatile: false,
+        is_pointer: false,
+        is_reference: false,
+        array_size: null,
+        inner_type: null,
+        arguments: null,
+      },
+    },
+    uint32: {
+      name: "uint32",
+      underlying_type: {
+        name: "unsigned int",
+        is_const: false,
+        is_volatile: false,
+        is_pointer: false,
+        is_reference: false,
+        array_size: null,
+        inner_type: null,
+        arguments: null,
+      },
+    },
+    BaseAlias: {
+      name: "BaseAlias",
+      underlying_type: {
+        name: "Base",
+        is_const: false,
+        is_volatile: false,
+        is_pointer: false,
+        is_reference: false,
+        array_size: null,
+        inner_type: null,
+        arguments: null,
+      },
+    },
+    ChainedAlias: {
+      name: "ChainedAlias",
+      underlying_type: {
+        name: "BaseAlias",
+        is_const: false,
+        is_volatile: false,
+        is_pointer: false,
+        is_reference: false,
+        array_size: null,
+        inner_type: null,
+        arguments: null,
+      },
+    },
+  },
+}

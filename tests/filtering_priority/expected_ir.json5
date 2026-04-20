@@ -1,0 +1,53 @@
+{
+  functions: {
+    api_start: {
+      name: "api_start",
+      return_type: {
+        name: "void",
+        is_const: false,
+        is_volatile: false,
+        is_pointer: false,
+        is_reference: false,
+        array_size: null,
+        inner_type: null,
+        arguments: null,
+      },
+      arguments: [
+        {
+          name: "a",
+          type: {
+            name: "int",
+            is_const: false,
+            is_volatile: false,
+            is_pointer: false,
+            is_reference: false,
+            array_size: null,
+            inner_type: null,
+            arguments: null,
+          },
+          bit_width: null,
+        },
+      ],
+      calling_convention: "cdecl",
+    },
+    extra_helper: {
+      name: "extra_helper",
+      return_type: {
+        name: "void",
+        is_const: false,
+        is_volatile: false,
+        is_pointer: false,
+        is_reference: false,
+        array_size: null,
+        inner_type: null,
+        arguments: null,
+      },
+      arguments: [],
+      calling_convention: "cdecl",
+    },
+  },
+  structs: {},
+  enums: {},
+  constants: {},
+  typedefs: {},
+}

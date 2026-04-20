@@ -1,0 +1,66 @@
+{
+  functions: {},
+  structs: {},
+  enums: {
+    Color: {
+      name: "Color",
+      underlying_type: {
+        name: "unsigned int",
+        is_const: false,
+        is_volatile: false,
+        is_pointer: false,
+        is_reference: false,
+        array_size: null,
+        inner_type: null,
+        arguments: null,
+      },
+      members: [
+        {
+          name: "Red",
+          value: 0,
+        },
+        {
+          name: "Green",
+          value: 1,
+        },
+        {
+          name: "Blue",
+          value: 10,
+        },
+        {
+          name: "Alpha",
+          value: 11,
+        },
+      ],
+    },
+    Status: {
+      name: "Status",
+      underlying_type: {
+        name: "int",
+        is_const: false,
+        is_volatile: false,
+        is_pointer: false,
+        is_reference: false,
+        array_size: null,
+        inner_type: null,
+        arguments: null,
+      },
+      members: [
+        {
+          name: "Ok",
+          value: 0,
+        },
+        {
+          name: "Error",
+          value: -1,
+        },
+        {
+          name: "Unknown",
+          value: 255,
+        },
+      ],
+    },
+  },
+  constants: {},
+  typedefs: {},
+}

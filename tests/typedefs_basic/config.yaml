@@ -1,0 +1,14 @@
+typedefs:
+  rules:
+    - name: "my_int"
+      action: "allow"
+    - name: "uint32"
+      action: "allow"
+    - name: "BaseAlias"
+      action: "allow"
+    - name: "ChainedAlias"
+      action: "allow"
+structs:
+  rules:
+    - name: "Base"
+      action: "allow"
