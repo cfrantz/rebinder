@@ -1,0 +1,22 @@
+typemap:
+  "double": "f64"
+
+global_rules:
+  # Capitalize math constants
+  - name: "M_(.*)"
+    rename: "\\1"
+
+functions:
+  rules:
+    - name: "sin|cos|tan|sqrt|pow|atan2"
+      action: allow
+
+constants:
+  rules:
+    - name: "M_.*"
+      action: allow
+
+rust:
+  # Intent: group these into a trait
+  trait_groups:
+    MathOps: ["sin", "cos", "tan", "sqrt", "pow", "atan2"]

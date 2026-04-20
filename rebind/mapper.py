@@ -43,6 +43,14 @@ class Mapper:
                                 return re.sub(member_rule.name, member_rule.rename, member_name)
                             break
                     break
+        
+        # Fall back to global renaming rules if no member-level rule matched
+        for rule in self.config.global_rules:
+            if re.fullmatch(rule.name, member_name):
+                if rule.rename:
+                    return re.sub(rule.name, rule.rename, member_name)
+                break
+
         return member_name
 
     def map_type(self, raw_type: Type, parent_name: Optional[str] = None, member_name: Optional[str] = None, category: Optional[str] = None) -> str:

@@ -8,6 +8,8 @@ def main():
     parser = argparse.ArgumentParser(description="rebind: C/C++ language binding generator")
     parser.add_argument("--config", "-c", required=True, help="Path to the configuration file (YAML or JSON5)")
     parser.add_argument("--dump-ir", action="store_true", help="Dump the parsed IR to stdout as JSON5")
+    parser.add_argument("--lang", "-l", choices=["rust"], help="Target language for code generation")
+    parser.add_argument("--output", "-o", help="Path to the output file (default: stdout)")
     parser.add_argument("headers", nargs="+", help="C/C++ header files to parse")
     parser.add_argument("--cflags", nargs="*", default=[], help="Compilation flags for libclang")
 
@@ -27,6 +29,17 @@ def main():
         
         if args.dump_ir:
             print(json5.dumps(rebind_parser.db.to_dict(), indent=2))
+            
+        if args.lang == "rust":
+            from rebind.generator.rust import RustGenerator
+            gen = RustGenerator(rebind_parser.db, config)
+            output = gen.generate()
+            
+            if args.output:
+                with open(args.output, "w") as f:
+                    f.write(output)
+            else:
+                print(output)
             
     except Exception as e:
         print(f"Error: {e}")

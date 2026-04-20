@@ -46,7 +46,8 @@ class RustGenerator(Generator):
             with self.block(f"#[repr(C)]", ""):
                 with self.block(f"pub enum {mapped_name}", "}"):
                     for member in item.members:
-                        self.emit(f"{member.name} = {member.value},")
+                        m_name = self.mapper.map_member_name(item.name, member.name, "enums")
+                        self.emit(f"{m_name} = {member.value},")
         else:
             # NewType pattern for open enums
             underlying = self.mapper.map_type(item.underlying_type)
@@ -54,7 +55,8 @@ class RustGenerator(Generator):
             self.emit(f"pub struct {mapped_name}(pub {underlying});")
             with self.block(f"impl {mapped_name}", "}"):
                 for member in item.members:
-                    self.emit(f"pub const {member.name}: Self = Self({member.value});")
+                    m_name = self.mapper.map_member_name(item.name, member.name, "enums")
+                    self.emit(f"pub const {m_name}: Self = Self({member.value});")
         self.emit()
 
     def handle_struct(self, item: Struct):

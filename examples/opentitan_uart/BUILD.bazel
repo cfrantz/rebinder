@@ -1,0 +1,21 @@
+load("@rules_python//python:py_binary.bzl", "py_binary")
+
+# This target allows running the example via:
+# bazel run //examples/opentitan_uart:generate_rust
+py_binary(
+    name = "generate_rust",
+    srcs = ["//:main.py"],
+    main = "//:main.py",
+    args = [
+        "--config", "examples/opentitan_uart/rebind_config.yaml",
+        "--lang", "rust",
+        "examples/opentitan_uart/uart.h",
+    ],
+    data = [
+        "uart.h",
+        "rebind_config.yaml",
+    ],
+    deps = [
+        "//rebind:rebind_lib",
+    ],
+)

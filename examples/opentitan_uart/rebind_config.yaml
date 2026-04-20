@@ -1,0 +1,40 @@
+typemap:
+  "uint32_t": "u32"
+  "uint8_t": "u8"
+  "bool": "bool"
+
+global_rules:
+  # Strip common prefixes from names
+  - name: "kUartIntrEnable(.*)"
+    rename: "\\1"
+  - name: "uart_(.*)"
+    rename: "\\1"
+
+functions:
+  rules:
+    - name: "uart_.*"
+      action: allow
+
+structs:
+  rules:
+    - name: "uart_.*"
+      action: allow
+
+enums:
+  rules:
+    - name: "uart_.*"
+      action: allow
+
+typedefs:
+  rules:
+    - name: "uart_.*"
+      action: allow
+
+constants:
+  rules:
+    - name: "UART_.*"
+      action: allow
+
+rust:
+  default_derives: ["Debug", "Clone", "Copy", "PartialEq", "Default"]
+  open_enums: ["uart_intr_enable"]

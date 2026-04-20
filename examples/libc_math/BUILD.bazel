@@ -1,0 +1,21 @@
+load("@rules_python//python:py_binary.bzl", "py_binary")
+
+# This target allows running the example via:
+# bazel run //examples/libc_math:generate_rust
+py_binary(
+    name = "generate_rust",
+    srcs = ["//:main.py"],
+    main = "//:main.py",
+    args = [
+        "--config", "examples/libc_math/rebind_config.yaml",
+        "--lang", "rust",
+        "examples/libc_math/math_subset.h",
+    ],
+    data = [
+        "math_subset.h",
+        "rebind_config.yaml",
+    ],
+    deps = [
+        "//rebind:rebind_lib",
+    ],
+)
