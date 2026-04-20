@@ -11,6 +11,9 @@ py_library(
         "ir.py",
         "mapper.py",
         "parser.py",
+        "generator/__init__.py",
+        "generator/base.py",
+        "generator/rust.py",
     ],
     deps = [
         "@pip//libclang",

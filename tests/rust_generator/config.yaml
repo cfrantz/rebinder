@@ -1,0 +1,34 @@
+typemap:
+  "status_t": "u32"
+  "int": "i32"
+  "unsigned int": "u32"
+
+global_rules:
+  - name: "RUST_(.*)"
+    rename: "GC_\\1"
+
+constants:
+  rules:
+    - name: "RUST_.*"
+      action: allow
+
+typedefs:
+  rules:
+    - name: "status_t"
+      action: allow
+
+enums:
+  rules:
+    - name: "Mode"
+      action: allow
+
+functions:
+  rules:
+    - name: "move_point"
+      rename: "move_it"
+    - name: "get_status"
+      action: allow
+
+rust:
+  default_derives: ["Debug", "Clone", "Copy", "PartialEq"]
+  open_enums: ["Mode"]

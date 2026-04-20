@@ -1,0 +1,16 @@
+load("@rules_python//python:py_test.bzl", "py_test")
+
+package(default_visibility = ["//visibility:public"])
+
+py_test(
+    name = "test",
+    srcs = ["test.py"],
+    data = [
+        "input.h",
+        "config.yaml",
+    ],
+    deps = [
+        "//rebind:rebind_lib",
+        "//tests:rebind_test_base",
+    ],
+)
