@@ -44,7 +44,7 @@ class RustGenerator(Generator):
         # Simple PascalCase for enum name if not already
         if not is_open:
             with self.block(f"#[repr(C)]", ""):
-                with self.block(f"pub enum {mapped_name}", "}"):
+                with self.block(f"pub enum {mapped_name} {{", "}"):
                     for member in item.members:
                         m_name = self.mapper.map_member_name(item.name, member.name, "enums")
                         self.emit(f"{m_name} = {member.value},")
@@ -53,7 +53,7 @@ class RustGenerator(Generator):
             underlying = self.mapper.map_type(item.underlying_type)
             self.emit(f"#[repr(transparent)]")
             self.emit(f"pub struct {mapped_name}(pub {underlying});")
-            with self.block(f"impl {mapped_name}", "}"):
+            with self.block(f"impl {mapped_name} {{", "}"):
                 for member in item.members:
                     m_name = self.mapper.map_member_name(item.name, member.name, "enums")
                     self.emit(f"pub const {m_name}: Self = Self({member.value});")
@@ -69,7 +69,7 @@ class RustGenerator(Generator):
         self.emit(f"#[repr(C)]")
         keyword = "union" if item.is_union else "struct"
         
-        with self.block(f"pub {keyword} {mapped_name}", "}"):
+        with self.block(f"pub {keyword} {mapped_name} {{", "}"):
             for member in item.members:
                 m_name = self.mapper.map_member_name(item.name, member.name, "structs")
                 m_type = self.mapper.map_type(member.type, parent_name=item.name, member_name=member.name, category="structs")
@@ -101,6 +101,6 @@ class RustGenerator(Generator):
         if mapped_name != item.name:
             self.emit(f'#[link_name = "{item.name}"]')
         
-        with self.block('extern "C"', "}"):
+        with self.block('extern "C" {', "}"):
             self.emit(f"pub fn {mapped_name}({arg_str}) -> {ret_type};")
         self.emit()
