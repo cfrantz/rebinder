@@ -1,3 +1,5 @@
+lang: rust
+
 typemap:
   "double": "f64"
 

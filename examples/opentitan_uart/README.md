@@ -11,5 +11,5 @@ This example demonstrates generating Rust bindings for a typical embedded periph
 
 ## Running the Example
 ```bash
-python3 main.py --config examples/opentitan_uart/rebind_config.yaml --lang rust examples/opentitan_uart/uart.h
+python3 main.py --config examples/opentitan_uart/rebind_config.yaml examples/opentitan_uart/uart.h
 ```

@@ -27,6 +27,7 @@ We have successfully completed Phase 1 (Logic Refinement) and Phase 2 (Code Gene
     *   **Rust Generator**: Implemented a built-in emitter for Rust, supporting constants, typedefs, structs, and functions.
     *   **Open Enums**: Added support for mapping C enums to Rust NewType patterns (`repr(transparent)` structs).
     *   **Bazel Integration**: Added `rules_rust` support and a `rebind_rust_library` macro for seamless binding generation and compilation.
+    *   **Configurable Backend**: Moved target language selection (`lang`) into the configuration file for better project-level consistency.
 
 5.  **Testing & Examples**:
     *   Comprehensive integration test suite (13 tests) passing under Bazel.

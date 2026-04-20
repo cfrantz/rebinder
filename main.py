@@ -30,7 +30,12 @@ def main():
         if args.dump_ir:
             print(json5.dumps(rebind_parser.db.to_dict(), indent=2))
             
-        if args.lang == "rust":
+        target_lang = args.lang or config.lang
+        if not target_lang and not args.dump_ir:
+            print("Error: No target language specified (use --lang or 'lang' in config)")
+            sys.exit(1)
+
+        if target_lang == "rust":
             from rebind.generator.rust import RustGenerator
             gen = RustGenerator(rebind_parser.db, config)
             output = gen.generate()

@@ -1,3 +1,5 @@
+lang: rust
+
 typemap:
   "uint32_t": "u32"
   "uint8_t": "u8"

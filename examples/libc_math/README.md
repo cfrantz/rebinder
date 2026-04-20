@@ -9,5 +9,5 @@ This example demonstrates generating bindings for standard mathematical function
 
 ## Running the Example
 ```bash
-python3 main.py --config examples/libc_math/rebind_config.yaml --lang rust examples/libc_math/math_subset.h
+python3 main.py --config examples/libc_math/rebind_config.yaml examples/libc_math/math_subset.h
 ```

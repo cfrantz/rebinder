@@ -8,7 +8,6 @@ py_binary(
     main = "//:main.py",
     args = [
         "--config", "examples/opentitan_uart/rebind_config.yaml",
-        "--lang", "rust",
         "examples/opentitan_uart/uart.h",
     ],
     data = [

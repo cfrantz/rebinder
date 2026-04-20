@@ -10,7 +10,6 @@ py_binary(
     main = "//:main.py",
     args = [
         "--config", "examples/libc_math/rebind_config.yaml",
-        "--lang", "rust",
         "examples/libc_math/math_subset.h",
     ],
     data = [

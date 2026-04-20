@@ -31,6 +31,7 @@ class RustConfig:
 class Config:
     """The root configuration object."""
     # Global settings
+    lang: Optional[str] = None
     typemap: Dict[str, str] = field(default_factory=dict)
     
     # Global transformation rules (applied if no specific item rule matches)

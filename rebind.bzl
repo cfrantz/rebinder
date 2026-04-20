@@ -17,7 +17,7 @@ def rebind_rust_library(name, config, input_header, visibility = None):
         name = gen_name,
         srcs = [config, input_header],
         outs = [out_file],
-        cmd = "$(location //:rebind) --config $(location %s) --lang rust --out $@ $(location %s)" % (config, input_header),
+        cmd = "$(location //:rebind) --config $(location %s) --out $@ $(location %s)" % (config, input_header),
         tools = ["//:rebind"],
     )
 
