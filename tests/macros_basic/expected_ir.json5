@@ -16,6 +16,7 @@
         inner_type: null,
         arguments: null,
       },
+      preferred_base: null,
     },
     HEX_VAL: {
       name: "HEX_VAL",
@@ -30,6 +31,7 @@
         inner_type: null,
         arguments: null,
       },
+      preferred_base: 16,
     },
     MATH_VAL: {
       name: "MATH_VAL",
@@ -44,6 +46,7 @@
         inner_type: null,
         arguments: null,
       },
+      preferred_base: null,
     },
     STR_VAL: {
       name: "STR_VAL",
@@ -67,6 +70,7 @@
         },
         arguments: null,
       },
+      preferred_base: null,
     },
     FLOAT_VAL: {
       name: "FLOAT_VAL",
@@ -81,6 +85,7 @@
         inner_type: null,
         arguments: null,
       },
+      preferred_base: null,
     },
     MATH_FLOAT_VAL: {
       name: "MATH_FLOAT_VAL",
@@ -95,6 +100,7 @@
         inner_type: null,
         arguments: null,
       },
+      preferred_base: null,
     },
     DEPENDENT_VAL: {
       name: "DEPENDENT_VAL",
@@ -109,6 +115,7 @@
         inner_type: null,
         arguments: null,
       },
+      preferred_base: null,
     },
     NULL_VAL: {
       name: "NULL_VAL",
@@ -132,6 +139,7 @@
         },
         arguments: null,
       },
+      preferred_base: null,
     },
     BOOL_VAL: {
       name: "BOOL_VAL",
@@ -146,6 +154,7 @@
         inner_type: null,
         arguments: null,
       },
+      preferred_base: null,
     },
     const_int: {
       name: "const_int",
@@ -160,6 +169,7 @@
         inner_type: null,
         arguments: null,
       },
+      preferred_base: null,
     },
     const_str: {
       name: "const_str",
@@ -183,6 +193,7 @@
         },
         arguments: null,
       },
+      preferred_base: null,
     },
   },
   typedefs: {},

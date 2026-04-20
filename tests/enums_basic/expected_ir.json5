@@ -18,18 +18,22 @@
         {
           name: "Red",
           value: 0,
+          preferred_base: null,
         },
         {
           name: "Green",
           value: 1,
+          preferred_base: null,
         },
         {
           name: "Blue",
           value: 10,
+          preferred_base: null,
         },
         {
           name: "Alpha",
           value: 11,
+          preferred_base: null,
         },
       ],
     },
@@ -49,14 +53,17 @@
         {
           name: "Ok",
           value: 0,
+          preferred_base: null,
         },
         {
           name: "Error",
           value: -1,
+          preferred_base: null,
         },
         {
           name: "Unknown",
           value: 255,
+          preferred_base: 16,
         },
       ],
     },

@@ -1,6 +1,6 @@
 from .base import Generator
 from ..ir import Function, Struct, Enum, Constant, Typedef, Type
-from typing import List
+from typing import List, Optional
 
 class RustGenerator(Generator):
     """Generator for Rust bindings."""
@@ -28,10 +28,8 @@ class RustGenerator(Generator):
             val_str = f'"{item.value}"'
         elif isinstance(item.value, bool):
             val_str = "true" if item.value else "false"
-        elif isinstance(item.value, int) and item.preferred_base == 16:
-            val_str = f"0x{item.value:X}"
-        elif isinstance(item.value, int) and item.preferred_base == 8:
-            val_str = f"0o{item.value:o}"
+        elif isinstance(item.value, int):
+            val_str = self._format_int(item.value, item.preferred_base)
             
         self.emit(f"pub const {mapped_name}: {mapped_type} = {val_str};")
 
@@ -51,7 +49,8 @@ class RustGenerator(Generator):
                 with self.block(f"pub enum {mapped_name} {{", "}"):
                     for member in item.members:
                         m_name = self.mapper.map_member_name(item.name, member.name, "enums")
-                        self.emit(f"{m_name} = {member.value},")
+                        m_val = self._format_int(member.value, member.preferred_base)
+                        self.emit(f"{m_name} = {m_val},")
         else:
             # NewType pattern for open enums
             underlying = self.mapper.map_type(item.underlying_type)
@@ -60,8 +59,19 @@ class RustGenerator(Generator):
             with self.block(f"impl {mapped_name} {{", "}"):
                 for member in item.members:
                     m_name = self.mapper.map_member_name(item.name, member.name, "enums")
-                    self.emit(f"pub const {m_name}: Self = Self({member.value});")
+                    m_val = self._format_int(member.value, member.preferred_base)
+                    self.emit(f"pub const {m_name}: Self = Self({m_val});")
         self.emit()
+
+    def _format_int(self, value: int, base: Optional[int]) -> str:
+        """Formats an integer according to the preferred base."""
+        prefix = "-" if value < 0 else ""
+        abs_val = abs(value)
+        if base == 16:
+            return f"{prefix}0x{abs_val:x}"
+        elif base == 8:
+            return f"{prefix}0o{abs_val:o}"
+        return str(value)
 
     def handle_struct(self, item: Struct):
         mapped_name = self.mapper.map_name(item.name, "structs" if not item.is_union else "unions")

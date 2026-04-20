@@ -10,6 +10,7 @@ class Rule:
     action: str = "allow" # "allow" or "deny"
     rename: Optional[str] = None
     type_override: Optional[str] = None
+    preferred_base: Optional[int] = None # 10, 16, 8, etc.
     
     # For structs/functions, allow overriding members/arguments
     member_rules: List['Rule'] = field(default_factory=list)

@@ -24,11 +24,11 @@ structs:
 
 enums:
   rules:
-    - name: "uart_.*"
+    - name: "uart_intr_enable"
       action: allow
-
-typedefs:
-  rules:
+      member_rules:
+        - name: "kUartIntrEnableRxWatermark"
+          preferred_base: 16
     - name: "uart_.*"
       action: allow
 

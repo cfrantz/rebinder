@@ -100,16 +100,26 @@ class Parser:
         # Use basename to be stable across different build environments
         return f"{os.path.basename(cursor.location.file.name)}:{cursor.location.line}:{cursor.location.column}"
 
+    def _get_rule(self, category: str, name: str) -> Optional[Rule]:
+        """Returns the first matching rule for a symbol name."""
+        cat_rules = getattr(self.config, category, None)
+        if cat_rules:
+            for rule in cat_rules.rules:
+                if re.fullmatch(rule.name, name):
+                    return rule
+        
+        # Fall back to global rules
+        for rule in self.config.global_rules:
+            if re.fullmatch(rule.name, name):
+                return rule
+
+        return None
+
     def _is_allowed(self, category: str, name: str) -> bool:
         """Checks the Config's category-specific rules for allow/deny."""
-        cat_rules = getattr(self.config, category, None)
-        if not cat_rules:
-            return False
-            
-        for rule in cat_rules.rules:
-            if re.fullmatch(rule.name, name):
-                return rule.action == "allow"
-        
+        rule = self._get_rule(category, name)
+        if rule:
+            return rule.action == "allow"
         return False # Default: Deny
 
     def _handle_function(self, cursor: clang.cindex.Cursor, fq_name: str):
@@ -186,12 +196,42 @@ class Parser:
         if not cursor.is_definition():
             return
 
+        enum_rule = self._get_rule("enums", fq_name)
         members = []
         for member in cursor.get_children():
             if member.kind == clang.cindex.CursorKind.ENUM_CONSTANT_DECL:
+                m_base = enum_rule.preferred_base if enum_rule else None
+                if enum_rule:
+                    for m_rule in enum_rule.member_rules:
+                        if re.fullmatch(m_rule.name, member.spelling):
+                            if m_rule.preferred_base is not None:
+                                m_base = m_rule.preferred_base
+                            break
+                
+                # Try to detect the base from source if not already specified in config
+                if m_base is None:
+                    try:
+                        tokens = list(member.get_tokens())
+                        found_eq = False
+                        for tok in tokens:
+                            if tok.spelling == "=":
+                                found_eq = True
+                                continue
+                            if found_eq:
+                                s = tok.spelling.lower()
+                                if s.startswith("0x"):
+                                    m_base = 16
+                                    break
+                                elif s.startswith("0") and len(s) > 1 and all(c in "01234567" for c in s[1:]):
+                                    m_base = 8
+                                    break
+                    except:
+                        pass
+
                 members.append(EnumMember(
                     name=member.spelling,
-                    value=member.enum_value
+                    value=member.enum_value,
+                    preferred_base=m_base
                 ))
                 
         self.db.enums[fq_name] = Enum(
@@ -302,6 +342,12 @@ class Parser:
             for name, cursor in self.constants_to_eval:
                 val = None
                 preferred_base = None
+                
+                # Check config for preferred_base first
+                const_rule = self._get_rule("constants", name)
+                if const_rule:
+                    preferred_base = const_rule.preferred_base
+
                 ir_type, kind = types.get(name, (self._convert_type(cursor.type) if cursor.kind == clang.cindex.CursorKind.VAR_DECL else Type(name="int"), None))
                 
                 # If it's an integer type, trust the enum value
@@ -329,8 +375,8 @@ class Parser:
                 
                 if name in expanded_vals:
                     val_str = expanded_vals[name]
-                    # Try to detect the base (for macros)
-                    if is_integer:
+                    # Try to detect the base (for macros) if not already specified in config
+                    if is_integer and preferred_base is None:
                         if val_str.lower().startswith("0x"):
                             preferred_base = 16
                         elif val_str.startswith("0") and len(val_str) > 1 and all(c in "01234567" for c in val_str[1:]):

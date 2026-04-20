@@ -44,6 +44,7 @@ class EnumMember:
     """A single member of an enum."""
     name: str
     value: int
+    preferred_base: Optional[int] = None
 
 @dataclass
 class Enum:
