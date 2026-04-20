@@ -25,6 +25,7 @@ We have successfully completed Phase 1 (Logic Refinement) and Phase 2 (Code Gene
 *   **Code Generation**:
     *   **Base Generator**: Implemented a flexible base class with dynamic dispatch and emitter utilities (indentation, block management).
     *   **Rust Generator**: Implemented a built-in emitter for Rust, supporting constants, typedefs, structs, and functions.
+    *   **Constant Base Preservation**: Added support for preserving and emitting integer constants in their original base (e.g., hex or octal).
     *   **Open Enums**: Added support for mapping C enums to Rust NewType patterns (`repr(transparent)` structs).
     *   **Bazel Integration**: Added `rules_rust` support and a `rebind_rust_library` macro for seamless binding generation and compilation.
     *   **Configurable Backend**: Moved target language selection (`lang`) into the configuration file for better project-level consistency.

@@ -301,6 +301,7 @@ class Parser:
             # 4. Consolidate results into the database
             for name, cursor in self.constants_to_eval:
                 val = None
+                preferred_base = None
                 ir_type, kind = types.get(name, (self._convert_type(cursor.type) if cursor.kind == clang.cindex.CursorKind.VAR_DECL else Type(name="int"), None))
                 
                 # If it's an integer type, trust the enum value
@@ -325,16 +326,24 @@ class Parser:
 
                 if is_integer and name in int_vals:
                     val = int_vals[name]
-                elif name in expanded_vals:
+                
+                if name in expanded_vals:
                     val_str = expanded_vals[name]
+                    # Try to detect the base (for macros)
+                    if is_integer:
+                        if val_str.lower().startswith("0x"):
+                            preferred_base = 16
+                        elif val_str.startswith("0") and len(val_str) > 1 and all(c in "01234567" for c in val_str[1:]):
+                            preferred_base = 8
+
                     # Try to parse as string literal
                     if val_str.startswith('"') and val_str.endswith('"'):
                         try:
                             val = bytes(val_str[1:-1], "utf-8").decode("unicode_escape")
                         except:
                             val = val_str[1:-1]
-                    # Try to parse as float or expression
-                    else:
+                    # Try to parse as float or expression if we don't already have an int val
+                    elif val is None:
                         try:
                             # Strip common C numeric suffixes, but only if they are not hex digits.
                             s = val_str
@@ -361,7 +370,8 @@ class Parser:
                 self.db.constants[name] = Constant(
                     name=name,
                     value=val,
-                    type=ir_type
+                    type=ir_type,
+                    preferred_base=preferred_base
                 )
 
         finally:

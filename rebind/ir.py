@@ -58,6 +58,7 @@ class Constant:
     name: str                  # Fully qualified name
     value: Any                 # Evaluated constant value
     type: Type
+    preferred_base: Optional[int] = None # For integer representation (e.g. 16 for hex)
 
 @dataclass
 class Typedef:

@@ -28,6 +28,10 @@ class RustGenerator(Generator):
             val_str = f'"{item.value}"'
         elif isinstance(item.value, bool):
             val_str = "true" if item.value else "false"
+        elif isinstance(item.value, int) and item.preferred_base == 16:
+            val_str = f"0x{item.value:X}"
+        elif isinstance(item.value, int) and item.preferred_base == 8:
+            val_str = f"0o{item.value:o}"
             
         self.emit(f"pub const {mapped_name}: {mapped_type} = {val_str};")
 

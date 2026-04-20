@@ -9,6 +9,8 @@
 #define M_PI 3.14159265358979323846
 #define M_E  2.71828182845904523536
 
+#define MATH_VERSION 0x01020304
+
 double sin(double x);
 double cos(double x);
 double tan(double x);

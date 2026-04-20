@@ -17,6 +17,9 @@ constants:
   rules:
     - name: "M_.*"
       action: allow
+    - name: "MATH_VERSION"
+      action: allow
+      rename: "VERSION"
 
 rust:
   # Intent: group these into a trait
